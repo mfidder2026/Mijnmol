@@ -1,2 +1,9 @@
 build/
 __pycache__/
+*.pyc
+
+# local tool paths (see framework/tools/c64env.py)
+/paths.local.json
+
+# cl65 objects (cc65 2.18 leaves them next to the sources)
+/framework/c64/lobby/*.o

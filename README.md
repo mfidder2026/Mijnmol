@@ -1,8 +1,8 @@
 # Mijnmol
 
-> Part of the **[Commodore 64 Game Server](../../README.md)**. *Online Multiplayer Enabled*: up to eight moles, each on their own C64.
+> A game for the **[Commodore 64 Game Server](https://github.com/mfidder2026/Commodore64_Gameserver)**. *Online Multiplayer Enabled*: up to eight moles, each on their own C64.
 
-**Mijnmol** ("mine mole") is an original maze arcade game for the C64, written for this repository:
+**Mijnmol** ("mine mole") is an original maze arcade game for the C64, written for the game server:
 Moos the mole blasts his way through a mine with dynamite, past beetles, slimers and bats, and down
 the ladder to the next level. Alone, together with up to three friends through the mine, or up to
 eight moles against each other in an arena. English and Dutch. The mine fills the whole screen: the
@@ -19,10 +19,22 @@ score, the lives and every mole's dynamite and fire are shown in the opened bord
   <img src="docs/images/lobby-table.png" width="32%" alt="A table in the lobby">
 </p>
 
+## Play it
+
+Download `mijnmol.d64` (English) or `mijnmol-nl.d64` (Dutch) from the
+[latest release](../../releases/latest).
+
+- **Real C64:** `LOAD"*",8,1` and `RUN`.
+- **VICE:** `x64sc -autostart mijnmol.d64`, or drag the disk onto VICE.
+- Without network hardware the lobby loads the game on this C64 at once.
+- **Online** you play through the [C64 Game Server](https://github.com/mfidder2026/Commodore64_Gameserver), where Mijnmol is game 10. It joins the
+  server with [pull request #2](https://github.com/mfidder2026/Commodore64_Gameserver/pull/2); until that is merged, the server builds in
+  `RELEASE/server` of its `add-mijnmol` branch know the game.
+
 ## Playing
 
 Load the disk's first file (`LOAD"*",8,1` / `RUN`): the framework's standard lobby
-([framework/c64/lobby](../../framework/c64/lobby/README.md)) with **tables**. `mijnmol.d64` is the
+([framework/c64/lobby](framework/c64/lobby/README.md)) with **tables**. `mijnmol.d64` is the
 English version, `mijnmol-nl.d64` the Dutch one; they play together online.
 - **L** in the start menu: the game on this C64. On the title screen **1** (or fire) solo,
   **2** co-op, **3** battle; co-op and battle then ask for **2**, **3** or **4** moles.
@@ -45,7 +57,7 @@ The rules, the modes, the beasts and the memory map: [docs/DESIGN.md](docs/DESIG
 | Step | State |
 |---|---|
 | 1. The game: solo, co-op 2-4, battle 2-8, English and Dutch | **done**: `python tools/smoketest.py` starts every mode in VICE |
-| 2. Online, at a table | **done** over WiC64: VICE ↔ VICE (`nettest.py --wic64`), co-op with 2 and 4 C64s and battles with 3 (English and Dutch together), 4 and 8, whole games with matching checksums. RR-Net, the C64 Ultimate and head-to-head use the same code but are **not yet tested** with this game |
+| 2. Online, at a table | **done** over WiC64: VICE ↔ VICE (the game server's `nettest.py --wic64`), co-op with 2 and 4 C64s and battles with 3 (English and Dutch together), 4 and 8, whole games with matching checksums. RR-Net, the C64 Ultimate and head-to-head use the same code but are **not yet tested** with this game |
 | 3. Docs and release | **done** |
 
 ## Building
@@ -56,11 +68,14 @@ python tools/build.py run [--lang nl] # build and start it in VICE
 python tools/build.py disk            # build/mijnmol.d64 and build/mijnmol-nl.d64: the lobby + the game
 python tools/build.py testdisk        # build/mijnmol-test.d64: a test bot plays (nettest)
 python tools/smoketest.py             # every mode in VICE
-python ../../framework/tools/nettest.py . 300 --players 4 [--option 1] [--wic64]
 ```
 
-Needs Kick Assembler (`KICKASS_JAR`, see `framework/tools/c64env.py`), Java, cc65, VICE and Python 3
-with Pillow and numpy.
+The end-to-end network test starts the game server, so it runs in the server's repository, where
+`games/mijnmol` is this game; see [framework/README.md](framework/README.md).
+
+Needs Kick Assembler (`KICKASS_JAR`), Java, cc65, VICE and Python 3 with Pillow and numpy. Where they
+are: [framework/tools/c64env.py](framework/tools/c64env.py) (environment variables, or `paths.local.json` in
+this folder).
 
 The tools make everything from text and code:
 
@@ -85,3 +100,10 @@ The tools make everything from text and code:
   dynamite (`src/netgame.inc`).
 - The table's option (handoff byte 11, bits 4-7) is the game: 0 co-op, 1 battle; the number of
   players (bits 0-3) is the number of moles.
+
+## Releases
+
+Build the disks (`python tools/build.py disk`), copy `build/mijnmol.d64` and `build/mijnmol-nl.d64`
+to `release/`, write the release's text in `release/NOTES.md`, commit, and push a tag such as
+`v1.1`: [.github/workflows/release.yml](.github/workflows/release.yml) publishes the two disks as a
+GitHub release.
